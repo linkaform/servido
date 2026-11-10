@@ -282,7 +282,7 @@ var optionsChart2 = {
     indexAxis: 'y',
     responsive: true,
     maintainAspectRatio: false,
-    interaction: { mode: 'index', intersect: false },
+    interaction: { mode: 'index', axis: 'y', intersect: false },
     plugins: {
         legend: {
             display: true,
@@ -566,9 +566,18 @@ const preguntasOrdenadas = [...preguntasData].sort((a, b) => {
 const departamentoVisible = {};
 departamentosOrden.forEach(dep => { departamentoVisible[dep] = true; });
 
+// El contenedor del canvas mide 400px fijos (servido_utils); con muchas preguntas
+// Chart.js se salta etiquetas. Se crece el alto según el número de preguntas.
+function ajustarAltoPreguntas(numPreguntas) {
+    const canvas = document.getElementById('chartFourth');
+    if (!canvas || !canvas.parentElement) return;
+    canvas.parentElement.style.height = Math.max(400, numPreguntas * 28 + 90) + 'px';
+}
+
 // 6) Reconstruye labels + datasets según el estado de visibilidad
 function buildChartData() {
     const preguntasVisibles = preguntasOrdenadas.filter(q => departamentoVisible[q.departamento]);
+    ajustarAltoPreguntas(preguntasVisibles.length);
 
     return {
         labels: preguntasVisibles.map(q => q.label),
@@ -591,7 +600,7 @@ var optionsChart4 = {
     indexAxis: 'y',
     responsive: true,
     maintainAspectRatio: false,
-    interaction: { mode: 'index', intersect: false },
+    interaction: { mode: 'index', axis: 'y', intersect: false },
     plugins: {
         legend: {
             display: true,
@@ -621,6 +630,7 @@ var optionsChart4 = {
                 const nuevoData = buildChartData();
                 chart.data.labels = nuevoData.labels;
                 chart.data.datasets = nuevoData.datasets;
+                chart.resize();
                 chart.update();
             }
         },
@@ -658,7 +668,7 @@ var optionsChart4 = {
             stacked: true,
             grid: { color: '#e0e0e0', lineWidth: 0.8 },
             border: { display: false },
-            ticks: { font: { size: 12, family: "'Segoe UI', Arial, sans-serif" }, color: '#555' }
+            ticks: { autoSkip: false, font: { size: 12, family: "'Segoe UI', Arial, sans-serif" }, color: '#555' }
         }
     },
     layout: { padding: { top: 8, right: 16, bottom: 0, left: 8 } }

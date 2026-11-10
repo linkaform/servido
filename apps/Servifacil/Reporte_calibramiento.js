@@ -25,7 +25,7 @@ function loadDemoData(){
     drawChartElement('chartFirst','bar',dataChart1,optionsChart1, undefined, true);
     drawChartElement('chartSecond','bar',dataChart2,optionsChart2, undefined,true);
     drawChartElement('chartThird','line',dataChart3,optionsChart3, undefined, true);
-    drawChartElement('chartFourth','bar',dataChart4,optionsChart4, undefined, true);
+    drawChartElement('chartFourth','bar',buildChartData(),optionsChart4, undefined, true);
 
     drawTableElement('tableFirst', dataTable1, columnsTable1);
 
