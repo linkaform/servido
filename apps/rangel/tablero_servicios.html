@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tablero de servicios</title>
+<meta name="claude:search" content="Tablero web para el administrador de un servicio de fumigación: órdenes hechas, pendientes, atrasadas, no realizadas y canceladas, avance por técnico y lista con filtros. Control de servicios, avance del día.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f1f1f1;--card:#fff;--ink:#333;--soft:#5e5e5e;--line:#d6d6d6;--top:#ff5c4a;--blue:#233d86;--hecha:#1b7f4b;--pendiente:#3a6fc4;--atrasada:#c0281a;--no_realizada:#8a5200;--cancelada:#6b6b6b}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Montserrat,system-ui,Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{background:var(--top);color:#fff}.in,main{max-width:1320px;margin:auto;padding:12px 20px}
+.in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:23px;line-height:1.2;margin:0}header p{margin:0;font-weight:600}
+.b{min-height:42px;padding:0 14px;border:0;border-radius:4px;background:var(--blue);color:#fff;font-weight:600;cursor:pointer}
+header .b{background:#fff;color:var(--blue)}
+.caja{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+#filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+#filtros label{display:grid;gap:3px;font-size:13px;font-weight:600;color:var(--soft);flex:1 1 150px}
+#filtros input,#filtros select,#inicio_ses input{min-height:42px;width:100%;padding:0 10px;border:1px solid #8a8a8a;border-radius:4px;background:#fff;font-size:15px;color:var(--ink)}
+#rangos{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}
+#rangos button{min-height:40px;padding:0 14px;border:1px solid var(--blue);border-radius:4px;background:#fff;color:var(--blue);font-weight:600;cursor:pointer}
+#rangos [aria-pressed=true]{background:var(--blue);color:#fff}
+#kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px}
+#kpis button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+#kpis [aria-pressed=true]{outline:2px solid var(--blue)}#kpis b{display:block;font-size:30px;line-height:1.1}
+h2{font-size:17px;margin:0 0 10px}
+.av{display:grid;grid-template-columns:170px minmax(0,1fr) 130px;gap:12px;align-items:center;padding:7px 0}
+.bar{display:flex;height:20px;border-radius:4px;overflow:hidden;background:#e4e4e4}.bar i{display:block}.av span:last-child{text-align:right}
+.ley{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;margin-bottom:6px}.ley i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}
+.tt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.tt h2{margin:0}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}th{text-align:left;font-size:13px;color:var(--soft);border-bottom:2px solid var(--line);padding:8px 10px 8px 0;white-space:nowrap}
+td{padding:9px 10px 9px 0;border-bottom:1px solid #e6e6e6;vertical-align:top}td small{display:block;color:var(--soft);font-size:13px}.nw{white-space:nowrap}
+.est{display:inline-block;color:#fff;font-weight:600;font-size:13px;border-radius:4px;padding:3px 8px;white-space:nowrap}
+#inicio_ses{max-width:360px;display:grid;gap:10px;margin:20px auto}.err{color:var(--atrasada);font-weight:600}
+@media (max-width:820px){.in,main{padding:12px}#kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.av{grid-template-columns:minmax(0,1fr) auto}.av .bar{grid-column:1/-1;grid-row:2}
+thead{display:none}tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line)}td{border:0;padding:0}td::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft)}td{grid-column:1/-1}}
+</style></head><body>
+<header><div class="in"><div><h1>Tablero de servicios</h1><p id="sub"></p></div><button class="b" id="recargar" type="button">Actualizar</button></div></header>
+<main>
+<div id="inicio_ses" class="caja" hidden><strong>Entra con tu usuario de Linkaform</strong><label for="user">Correo</label><input id="user" type="email" autocomplete="username"><label for="pass">Contraseña</label><input id="pass" type="password" autocomplete="current-password"><button type="button" class="b" id="entrar">Entrar</button><div id="errorLog" class="err"></div></div>
+<p id="msg" class="caja" hidden></p>
+<div id="appCont" hidden>
+<div class="caja" id="filtros"><div id="rangos"></div>
+<label>Desde<input type="date" id="desde"></label><label>Hasta<input type="date" id="hasta"></label>
+<label>Técnico<select id="tec"></select></label><label>Zona<select id="zon"></select></label>
+<label>Buscar<input type="search" id="q" placeholder="Cliente o folio"></label></div>
+<div id="kpis"></div>
+<div class="caja"><h2>Avance por técnico</h2><div class="ley" id="ley"></div><div id="avance"></div></div>
+<div class="caja"><div class="tt"><h2 id="tit"></h2><button class="b" id="csv" type="button">Descargar CSV</button></div><div class="scroll"><table><thead><tr><th>Programada</th><th>Cliente</th><th>Zona</th><th>Servicio</th><th>Técnico</th><th>Estado</th><th>Visita</th><th>Folio</th></tr></thead><tbody id="filas"></tbody></table></div><p id="mas" hidden></p></div>
+</div></main>
+<script>
+// Sin script_id en la URL: demostración. Con script_id: datos reales de Linkaform.
+{
+const params = new URLSearchParams(location.search), scriptId = params.get('script_id');
+const api = params.get('env') === 'test' ? 'https://preprod.linkaform.com/api/' : 'https://app.linkaform.com/api/';
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plano = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const mas = n => { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+n); return iso(d); };
+const cookie = n => { const c = document.cookie.split('; ').find(x => x.startsWith(n+'=')); return c ? decodeURIComponent(c.slice(n.length+1)) : ''; };
+const frase = t => { t = String(t||'').trim().toLowerCase(); return t && t[0].toUpperCase()+t.slice(1); };
+const zona = z => String(z||'').trim().replace(/^VALLE OTE\.?/i,'Valle Oriente').replace(/^CARR\.?\s*NAC\.?/i,'Carretera Nacional').replace(/\s+/g,' ').split(' ').map(w => w===w.toUpperCase()&&w ? w[0]+w.slice(1).toLowerCase() : w).join(' ') || 'Sin zona';
+const dia = f => f ? new Date(f+'T12:00:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'}) : 'Sin fecha';
+const h12 = h => { if(!h) return 'Sin hora'; const [a,b] = h.split(':').map(Number); return (a%12||12)+':'+String(b).padStart(2,'0')+(a<12?' a. m.':' p. m.'); };
+const hv = t => (String(t).match(/(\d{2}:\d{2})/)||[])[1];
+const EST = [['hecha','Hechas','Hecha'],['pendiente','Pendientes','Pendiente'],['atrasada','Atrasadas','Atrasada'],['no_realizada','No realizadas','No realizada'],['cancelada','Canceladas','Cancelada']];
+const lunes = () => -((new Date().getDay()+6)%7);
+const RANGOS = {Hoy:()=>[mas(0),mas(0)],Ayer:()=>[mas(-1),mas(-1)],'Esta semana':()=>[mas(lunes()),mas(lunes()+6)],'Últimos 30 días':()=>[mas(-29),mas(0)],Todo:()=>['','']};
+let datos = [], est = '', rango = 'Hoy', cargando = false, vis = [];
+
+const opciones = (s, l, t) => { const v = s.value; s.innerHTML = `<option value="">${t}</option>`+[...new Set(l)].sort((a,b)=>a.localeCompare(b)).map(x => `<option>${esc(x)}</option>`).join(''); s.value = v; if(s.selectedIndex<0) s.value=''; };
+function pinta(){
+  const d = $('desde').value, h = $('hasta').value, q = plano($('q').value.trim());
+  // Las órdenes con fecha ilegible siempre se incluyen, para que ninguna se pierda
+  const base = datos.filter(o => (!o.fecha || ((!d||o.fecha>=d) && (!h||o.fecha<=h))) && (!$('tec').value||o.tecnico===$('tec').value) && (!$('zon').value||o.z===$('zon').value) && (!q||plano(o.nombre+' '+o.folio+' '+o.sucursal).includes(q)));
+  $('rangos').innerHTML = Object.keys(RANGOS).map(r => `<button type="button" aria-pressed="${r===rango}">${r}</button>`).join('');
+  $('kpis').innerHTML = EST.map(([k,t]) => `<button type="button" data-k="${k}" aria-pressed="${est===k}"><b style="color:var(--${k})">${base.filter(o=>o.e===k).length}</b>${t}</button>`).join('');
+  const m = {}; base.forEach(o => (m[o.tecnico] = m[o.tecnico]||[]).push(o));
+  $('avance').innerHTML = Object.entries(m).sort((a,b)=>a[0].localeCompare(b[0])).map(([t,l]) => { const a = l.filter(o=>o.e!=='cancelada').length, n = l.filter(o=>o.e==='hecha').length;
+    return `<div class="av"><strong>${esc(t)}</strong><div class="bar" role="img" aria-label="${n} hechas de ${a}">${EST.map(([k,,s]) => { const c = l.filter(o=>o.e===k).length; return c?`<i title="${s}: ${c}" style="width:${100*c/l.length}%;background:var(--${k})"></i>`:''; }).join('')}</div><span>${n} de ${a} hechas</span></div>`; }).join('') || '<p>No hay órdenes en este periodo.</p>';
+  vis = base.filter(o => !est||o.e===est).sort((a,b) => ((a.fecha||'0')+(a.hora||'99')).localeCompare((b.fecha||'0')+(b.hora||'99')));
+  $('tit').textContent = (est ? EST.find(x=>x[0]===est)[1] : 'Todas las órdenes')+' ('+vis.length+')';
+  $('filas').innerHTML = vis.slice(0,300).map(o => `<tr><td data-l="Programada" class="nw">${esc(dia(o.fecha))}<small>${o.fecha?esc(h12(o.hora)):esc(o.fecha_texto)}</small></td><td data-l="Cliente"><strong>${esc(o.nombre)}</strong><small>${esc([o.direccion,o.numero,o.colonia].filter(Boolean).join(' '))}</small></td><td data-l="Zona">${esc(o.z)}</td><td data-l="Servicio">${esc(frase(o.especialidad).replace(/roedore$/,'roedores'))}<small>${esc(frase(o.tipo))}</small></td><td data-l="Técnico">${esc(o.tecnico)}</td><td data-l="Estado"><span class="est" style="background:var(--${o.e})">${EST.find(x=>x[0]===o.e)[2]}</span></td><td data-l="Visita">${o.llegada||o.salida?esc((hv(o.llegada)||'?')+' a '+(hv(o.salida)||'?')):'Sin registro'}<small>${esc([o.fotos?o.fotos+(o.fotos===1?' foto':' fotos'):'',o.firma?'Firmada':'',o.calificacion?'Calificó: '+o.calificacion:'',o.nota].filter(Boolean).join(' · '))}</small></td><td data-l="Folio">${esc(o.folio)}</td></tr>`).join('');
+  $('mas').hidden = vis.length<=300; $('mas').textContent = 'Se muestran 300 de '+vis.length+'. Usa los filtros o descarga el CSV.';
+}
+const aviso = t => { $('msg').hidden = !t; $('msg').textContent = t||''; };
+function recibe(l){
+  datos = l.map(o => ({...o, z:zona(o.zona), e:o.estado==='pendiente'&&o.fecha&&o.fecha<mas(0)?'atrasada':o.estado}));
+  opciones($('tec'), datos.map(o=>o.tecnico), 'Todos'); opciones($('zon'), datos.map(o=>o.z), 'Todas');
+  $('sub').textContent = (scriptId?'':'Datos de ejemplo · ')+'Actualizado a las '+h12(new Date().toTimeString().slice(0,5));
+  aviso(''); $('appCont').hidden = false; pinta();
+}
+async function carga(){
+  if(cargando) return; if(!scriptId) return recibe(demo());
+  const jwt = cookie('userJwt'); $('inicio_ses').hidden = !!jwt; if(!jwt) return;
+  cargando = true; $('recargar').disabled = true; aviso('Cargando órdenes…');
+  try{ const r = await fetch(api+'infosync/scripts/run/',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+jwt},body:JSON.stringify({script_id:Number(scriptId),option:1})});
+    const d = await r.json(), res = d.response?.json||d.response||d.json||{};
+    if(!r.ok||d.success===false||res.error||!res.firstElement) throw new Error(res.error||'respuesta '+r.status);
+    recibe(res.firstElement.data||[]);
+  }catch(e){ $('appCont').hidden = true; aviso('No se pudieron cargar las órdenes: '+e.message+'.'); }
+  finally{ cargando = false; $('recargar').disabled = false; }
+}
+function demo(){
+  const T = ['Técnico Ejemplo A','Técnico Ejemplo B','Técnico Ejemplo C'], Z = ['VALLE OTE.','CARR.NAC. 1','CARR.NAC. 2','APODACA 2'], C = ['Oficinas','Panadería','Restaurante','Escuela','Hotel','Planta','Bodega','Clínica'], H = ['09:00','10:30','12:30','15:00','16:30'], l = [];
+  let n = 100;
+  for(let d=-6; d<=3; d++) for(let t=0; t<3; t++) for(let k=0; k<3+(d+t+6)%2; k++){
+    n++; const x = (n*7+t)%23, e = x===5?'cancelada':d>0?'pendiente':d===0?(k<2-(t===2)?'hecha':'pendiente'):x===9?'no_realizada':x===3?'pendiente':'hecha', hh = e==='hecha';
+    l.push({folio:'EJ-'+n,fecha:mas(d),hora:H[k],nombre:C[(n*3)%8]+' Ejemplo '+(n%9+1),zona:Z[(n+t)%4],especialidad:n%3?'RASTREROS':'RASTREROS Y ROEDORE',tipo:e==='cancelada'?'CANCELADO':'MANTENIMIENTO',direccion:'Calle',numero:String(n),colonia:'Colonia Ejemplo',sucursal:'',tecnico:T[t],estado:e,llegada:hh?mas(d)+' '+H[k]+':00':'',salida:hh?mas(d)+' '+String(+H[k].slice(0,2)+1)+H[k].slice(2)+':00':'',fotos:hh?n%3+1:0,firma:hh,calificacion:hh?'bueno':'',nota:e==='no_realizada'?'Cliente no estaba':''});
+  }
+  return l;
+}
+const pon = r => { rango = r; [$('desde').value,$('hasta').value] = RANGOS[r](); };
+$('rangos').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ pon(b.textContent); pinta(); } });
+$('kpis').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ est = est===b.dataset.k?'':b.dataset.k; pinta(); } });
+for(const i of ['desde','hasta']) $(i).addEventListener('change', () => { rango=''; pinta(); });
+for(const i of ['tec','zon','q']) $(i).addEventListener('input', pinta);
+$('recargar').addEventListener('click', carga);
+$('csv').addEventListener('click', () => {
+  // El apóstrofo evita que una hoja de cálculo ejecute como fórmula un texto capturado
+  const c = v => { v = String(v ?? ''); if(/^[=+\-@]/.test(v)) v = "'"+v; return '"'+v.replace(/"/g,'""')+'"'; };
+  const t = [['Fecha','Hora','Cliente','Zona','Servicio','Tipo','Técnico','Estado','Llegada','Salida','Folio'],...vis.map(o=>[o.fecha||o.fecha_texto,o.hora,o.nombre,o.z,o.especialidad,o.tipo,o.tecnico,EST.find(x=>x[0]===o.e)[2],o.llegada,o.salida,o.folio])].map(f=>f.map(c).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'})); a.download = 'servicios.csv'; a.click(); });
+$('entrar').addEventListener('click', () => { if(typeof window.login!=='function') return $('errorLog').textContent='No se cargó el inicio de sesión. Vuelve a abrir el reporte.'; window.login();
+  let n=0; const t=setInterval(()=>{ if(cookie('userJwt')){clearInterval(t);carga();} else if(++n>60) clearInterval(t); },500); });
+$('ley').innerHTML = EST.map(([k,t]) => `<span><i style="background:var(--${k})"></i>${t}</span>`).join('');
+pon('Hoy');
+if(scriptId){ const s=document.createElement('script'); s.src='../utils/servido_utils.js'; s.onerror=carga; s.onload=()=>{ try{url=api}catch(e){} carga(); }; document.body.append(s); } else carga();
+}
+</script></body></html>

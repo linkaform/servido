@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mis servicios</title>
+<meta name="claude:search" content="Reporte para celular con las órdenes de servicio de un técnico, ordenadas por fecha y hora programada. Pestañas de hoy, mañana, semana y atrasadas, con buscador, mapa y teléfono en cada orden. Agenda del técnico, ruta del día.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f1f1f1;--card:#fff;--ink:#3d3d3d;--soft:#666;--line:#d6d6d6;--top:#ff5c4a;--blue:#233d86;--tint:#fff;--link:#233d86;--late:#c0281a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Montserrat,system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header{background:var(--top);color:#fff;padding:10px 16px}
+.in{max-width:680px;margin:auto}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:20px;line-height:1.2;margin:0;font-weight:700}
+header p{margin:2px 0 0;font-weight:600}
+#recargar{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:4px;background:#fff;color:var(--blue);font-weight:700}
+nav{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line)}
+nav .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav button{min-height:58px;border:0;border-bottom:4px solid transparent;background:none;font-size:14px;color:var(--soft);padding:4px 0}
+nav b{display:block;font-size:19px;line-height:1.1;color:var(--ink)}
+nav button[aria-pressed=true]{border-color:var(--blue);color:var(--ink);font-weight:700}
+nav .late b{color:var(--late)}
+main{max-width:680px;margin:auto;padding:10px 8px 40px}
+#buscar{width:100%;min-height:46px;padding:0 12px;border:1px solid var(--soft);border-radius:4px;background:var(--card)}
+h2{font-size:17px;margin:22px 0 4px}
+article{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;padding:14px 12px;margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+article.sig{border:2px solid var(--blue)}.sig strong{color:var(--blue)}
+time{font-weight:700;font-size:20px;line-height:1.15}
+time small{display:block;font-size:14px;font-weight:500;color:var(--soft)}
+h3{margin:0;font-size:17px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+article p{margin:4px 0 0;overflow-wrap:anywhere}
+.zona{display:inline-block;background:#e4e9f6;color:var(--blue);font-weight:700;border-radius:4px;padding:2px 8px;margin-top:6px}
+.hacer{font-weight:600}
+#resumen{padding:12px;margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:12px}#resumen p{margin:0}
+#resumen a{margin-top:10px}#resumen a,.acc button{min-height:44px;padding:0 14px;border-radius:4px;font-weight:600}
+#resumen a{display:inline-flex;align-items:center;background:var(--blue);color:#fff;text-decoration:none}
+.acc button{border:1px solid var(--blue);background:none;color:var(--blue)}
+.mas{grid-column:1/-1}.mas iframe,.mas svg{display:block;width:100%;height:230px;border:0;border-radius:8px;background:#e8eaee}
+.mas dl{margin:12px 0 0}.mas dt{font-size:14px;color:var(--soft)}.mas dd{margin:0 0 8px;overflow-wrap:anywhere}.mas dd a{color:var(--link);font-weight:600}
+.soft{color:var(--soft)}.late-t{color:var(--late);font-weight:700}
+.acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acc a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:4px;background:var(--blue);color:#fff;font-weight:600;text-decoration:none}
+#aviso{padding:28px 0;font-size:17px}
+#inicio_ses{display:grid;gap:10px;max-width:360px;margin:20px auto}
+#inicio_ses input{min-height:46px;padding:0 12px;border:1px solid var(--soft);border-radius:4px;background:var(--card)}
+#inicio_ses button{min-height:48px;border:0;border-radius:4px;background:var(--blue);color:#fff;font-weight:700}
+@media (min-width:760px){.in,main{max-width:1180px}header,nav{padding-inline:24px}main{padding-inline:24px}#buscar{max-width:420px}#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:16px;align-items:start}#lista h2,#aviso,#resumen{margin-top:0;grid-column:1/-1;margin-bottom:0}article{margin:0;height:100%}}
+@media (max-width:350px){article{grid-template-columns:64px minmax(0,1fr);gap:8px}h1{font-size:18px}nav button{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="row"><h1 id="fecha">Mis servicios</h1><button id="recargar" type="button">Actualizar</button></div>
+  <p id="demo" hidden>Datos de ejemplo</p>
+</div></header>
+<nav id="tabs" aria-label="Periodo"><div class="in"></div></nav>
+<main>
+  <div id="inicio_ses" hidden>
+    <strong>Entra con tu usuario de Linkaform</strong>
+    <label for="user">Correo</label><input id="user" type="email" autocomplete="username">
+    <label for="pass">Contraseña</label><input id="pass" type="password" autocomplete="current-password">
+    <button type="button" id="entrar">Entrar</button><div id="errorLog" class="late-t"></div>
+  </div>
+  <div id="appCont"><input id="buscar" type="search" placeholder="Buscar cliente, zona o folio" aria-label="Buscar cliente, zona o folio">
+  <div id="lista" aria-live="polite"></div></div>
+</main>
+<script>
+// Sin script_id en la URL: modo demostración. Con script_id: datos reales de Linkaform.
+{
+const params = new URLSearchParams(location.search);
+// servido_utils.js ya declara la variable global "url"; aquí se usa otro nombre para no chocar
+const api = params.get('env') === 'test' ? 'https://preprod.linkaform.com/api/' : 'https://app.linkaform.com/api/';
+// PEGAR AQUÍ la llave de Google (Maps Embed API, restringida a srv.linkaform.com). Vacía: usa la liga sin llave, no oficial
+const MAPS_KEY = '';
+const mapaDe = (o, desde) => MAPS_KEY
+  ? 'https://www.google.com/maps/embed/v1/'+(desde ? 'directions?origin='+desde+'&destination=' : 'place?q=')+encodeURIComponent(destino(o))+'&key='+encodeURIComponent(MAPS_KEY)
+  : 'https://maps.google.com/maps?'+(desde ? 'saddr='+desde+'&daddr=' : 'z=15&q=')+encodeURIComponent(destino(o))+'&output=embed';
+const scriptId = params.get('script_id');
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plano = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const iso = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const mas = n => { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+n); return iso(d); };
+const largo = f => { const t = new Date(f+'T12:00:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'}); return t[0].toUpperCase()+t.slice(1); };
+const cookie = n => { const c = document.cookie.split('; ').find(x => x.startsWith(n+'=')); return c ? decodeURIComponent(c.slice(n.length+1)) : ''; };
+let ordenes = [], tab = 'hoy', cargando = false;
+
+const TABS = [
+  ['hoy','Hoy', o => o.fecha === mas(0)],
+  ['manana','Mañana', o => o.fecha === mas(1)],
+  ['semana','7 días', o => o.fecha >= mas(0) && o.fecha <= mas(6)],
+  ['atrasadas','Atrasadas', o => o.fecha && o.fecha < mas(0)]
+];
+
+function hora(h){
+  if(!h) return '<time>Sin hora</time>';
+  const [a,b] = h.split(':').map(Number);
+  return `<time datetime="${esc(h)}">${a%12||12}:${String(b).padStart(2,'0')}<small>${a<12?'a. m.':'p. m.'}</small></time>`;
+}
+// Los datos llegan del ERP en mayúsculas y abreviados
+const frase = t => { t = String(t||'').trim().toLowerCase(); return t && t[0].toUpperCase()+t.slice(1); };
+const zona = z => String(z||'').trim().replace(/^VALLE OTE\.?/i,'Valle Oriente').replace(/^CARR\.?\s*NAC\.?/i,'Carretera Nacional')
+  .replace(/\s+/g,' ').split(' ').map(w => w===w.toUpperCase() ? w[0]+w.slice(1).toLowerCase() : w).join(' ');
+const servicio = o => frase(o.especialidad).replace(/roedore$/,'roedores');
+const direccion = o => [[o.direccion,o.numero].filter(Boolean).join(' '), o.colonia, o.ciudad].filter(Boolean).join(', ');
+const destino = o => [direccion(o), o.estado, 'México'].filter(Boolean).join(', ');
+// Sin "origin", Google Maps parte de la ubicación actual del celular
+const ir = l => { const f = l[l.length-1], w = l.slice(0,-1);
+  return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(destino(f))+(w.length?'&waypoints='+encodeURIComponent(w.map(destino).join('|')):''); };
+const dato = (t,v) => v ? `<dt>${t}</dt><dd>${v}</dd>` : '';
+
+function tarjeta(o, sig){
+  const dir = direccion(o), tel = String(o.telefono||'').replace(/[^\d+]/g,''), i = ordenes.indexOf(o);
+  return `<article class="${sig?'sig':''}">${hora(o.hora)}<div>
+    ${sig?'<strong>Siguiente servicio</strong>':''}
+    <h3>${esc(o.nombre||'Sin nombre')}</h3>
+    ${o.fecha?'':`<p class="late-t">Fecha recibida: ${esc(o.fecha_texto||'vacía')}</p>`}
+    ${o.zona?`<span class="zona">${esc(zona(o.zona))}</span>`:''}
+    <p class="hacer">${esc([servicio(o),frase(o.tipo)].filter(Boolean).join(' · '))}</p>
+    ${dir?`<p>${esc(dir)}</p>`:''}
+    </div><div class="acc mas">${dir?`<a target="_blank" rel="noopener" href="${esc(ir([o]))}">Cómo llegar</a>`:''}
+    <button type="button" data-i="${i}" aria-expanded="false">Ver mapa y detalle</button></div>
+    <div class="mas" id="mas${i}" hidden></div></article>`;
+}
+function detalle(o){
+  const tel = String(o.telefono||'').replace(/[^\d+]/g,'');
+  const mapa = !direccion(o) ? '' : scriptId
+    ? `<iframe loading="lazy" title="Mapa del domicilio" src="${esc(mapaDe(o))}"></iframe>`
+    : `<svg viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mapa ilustrativo"><g stroke="#fff" stroke-width="9"><path d="M-40 60H400M-40 125H400M-40 190H400M60-9V240M150-9V240M245-9V240"/></g><path d="M-40 150L400 20" stroke="#ffe08a" stroke-width="13"/><path fill="none" stroke="#2f7fe0" stroke-width="6" stroke-linejoin="round" d="M60 190H150V125H245V72"/><circle cx="60" cy="190" r="9" fill="#2f7fe0" stroke="#fff" stroke-width="3"/><path fill="#d93025" stroke="#fff" stroke-width="2" d="M245 72c-6-14-15-19-15-29a15 15 0 0 1 30 0c0 10-9 15-15 29z"/><g font-size="13" font-weight="600" fill="#3d3d3d"><text x="38" y="216">Tú</text><text x="205" y="222">Mapa ilustrativo</text></g></svg>`;
+  return mapa+'<dl>'+dato('Área contratada',esc(o.area))+dato('Comentarios',esc(o.comentarios))+dato('Duración',o.minutos?esc(o.minutos)+' min':'')
+    +dato('Sucursal',esc(o.sucursal))+dato('Entre calles',esc([o.entre1,o.entre2].filter(Boolean).join(' y ')))
+    +dato('Teléfono',tel?`<a href="tel:${esc(tel)}">${esc(o.telefono)}</a>`:'')+dato('Folio para buscarla en tu inbox',esc(o.folio))+'</dl>';
+}
+// Si la app permite usar la ubicación, el mapa cambia del domicilio a la ruta desde donde está el técnico
+function trazaRuta(d, o){
+  const m = d.querySelector('iframe'); if(!m || !navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(p => { m.src = mapaDe(o, p.coords.latitude+','+p.coords.longitude); }, () => {}, {timeout:8000, maximumAge:60000});
+}
+function resumen(l, dia){
+  const z = {}; l.forEach(o => { const k = zona(o.zona)||'Sin zona'; z[k] = (z[k]||0)+1; });
+  const hm = new Date().toTimeString().slice(0,5);
+  const sig = l.filter(o => direccion(o) && (dia!=='hoy' || !o.hora || o.hora>=hm)).slice(0,4);
+  return `<div id="resumen"><p><strong>${dia==='hoy'?'Hoy tienes':'Mañana tienes'} ${l.length} ${l.length===1?'servicio':'servicios'}</strong></p>
+    <p>${Object.entries(z).map(([k,n]) => esc(k)+': '+n).join(' · ')}</p>
+    ${sig.length>1?`<a target="_blank" rel="noopener" href="${esc(ir(sig))}">Ruta de ${sig.length} servicios</a>`:''}</div>`;
+}
+function pinta(){
+  $('fecha').textContent = largo(mas(0));
+  $('tabs').firstElementChild.innerHTML = TABS.map(([k,t,f]) => {
+    const n = ordenes.filter(f).length;
+    return `<button type="button" data-k="${k}" aria-pressed="${k===tab}" class="${k==='atrasadas'&&n?'late':''}"><b>${n}</b>${t}</button>`; }).join('');
+  const q = plano($('buscar').value.trim());
+  const pasa = o => !q || plano([o.nombre,zona(o.zona),o.sucursal,o.colonia,o.direccion,o.folio,o.servicio].join(' ')).includes(q);
+  const ver = ordenes.filter(TABS.find(t => t[0]===tab)[2]).filter(pasa)
+    .sort((a,b) => (a.fecha+(a.hora||'99')).localeCompare(b.fecha+(b.hora||'99')));
+  const ahora = new Date(), hm = String(ahora.getHours()).padStart(2,'0')+':'+String(ahora.getMinutes()).padStart(2,'0');
+  const sig = tab==='hoy' && !q ? ver.find(o => o.hora && o.hora >= hm) : null;
+  let h = (tab==='hoy'||tab==='manana') && ver.length && !q ? resumen(ver, tab) : '', dia = '';
+  for(const o of ver){
+    if((tab==='semana'||tab==='atrasadas') && o.fecha!==dia){ dia=o.fecha; h += `<h2 class="${tab==='atrasadas'?'late-t':''}">${esc(largo(dia))}</h2>`; }
+    h += tarjeta(o, o===sig);
+  }
+  if(!ver.length) h = `<p id="aviso">${q?'Ninguna orden coincide con tu búsqueda.':{hoy:'No tienes servicios para hoy.',manana:'No tienes servicios para mañana.',semana:'No tienes servicios en los próximos 7 días.',atrasadas:'No tienes servicios atrasados.'}[tab]}</p>`;
+  // Una orden cuya fecha no se pudo leer nunca se esconde
+  const sf = ordenes.filter(o => !o.fecha).filter(pasa);
+  if(sf.length) h += `<h2 class="late-t">Revisa la fecha con tu oficina (${sf.length})</h2>` + sf.map(o => tarjeta(o)).join('');
+  $('lista').innerHTML = h;
+}
+function mensaje(t){ $('lista').innerHTML = `<p id="aviso">${esc(t)}</p>`; }
+
+async function carga(){
+  if(cargando) return;
+  if(!scriptId){ $('demo').hidden = false; ordenes = demo(); return pinta(); }
+  const jwt = cookie('userJwt');
+  $('inicio_ses').hidden = !!jwt; $('appCont').hidden = !jwt; $('tabs').hidden = !jwt;
+  if(!jwt) return;
+  cargando = true; $('recargar').disabled = true; mensaje('Cargando tus servicios…');
+  try{
+    const r = await fetch(api+'infosync/scripts/run/', {method:'POST',
+      headers:{'Content-Type':'application/json', Authorization:'Bearer '+jwt},
+      body:JSON.stringify({script_id:Number(scriptId), option:1})});
+    const d = await r.json();
+    const res = d.response?.json || d.response || d.json || {};
+    if(!r.ok || d.success === false || res.error || !res.firstElement) throw new Error(res.error || 'respuesta '+r.status);
+    ordenes = res.firstElement.data || []; pinta();
+  }catch(e){ mensaje('No se pudieron cargar tus servicios. Revisa tu conexión y toca Actualizar. ('+e.message+')'); }
+  finally{ cargando = false; $('recargar').disabled = false; }
+}
+function demo(){
+  const b = (n,fecha,hora,nombre,zona,especialidad,tipo,direccion,numero,colonia,area,comentarios) => ({folio:'EJ-'+n,fecha,hora,nombre,zona,especialidad,tipo,direccion,numero,colonia,ciudad:'MONTERREY',estado:'NUEVO LEON',minutos:'60',area,comentarios});
+  // El orden de esta lista simula el orden de asignación
+  return [
+    b(101,mas(4),'09:00','Bodega Ejemplo Norte','APODACA 2','RASTREROS Y ROEDORE','MANTENIMIENTO','Calle Uno','100','Colonia Ejemplo','Bodega y andenes','Pedir acceso en caseta.'),
+    b(102,mas(0),'16:30','Restaurante Ejemplo','CARR.NAC. 1','RASTREROS','MANTENIMIENTO','Calle Dos','220','Colonia Muestra','Cocina y comedor','Entrar por la puerta de proveedores.'),
+    b(103,mas(1),'08:30','Escuela Ejemplo','CARR.NAC. 2','RASTREROS','POR CONFIRMAR','Calle Tres','35','Colonia Muestra','Salones y patio','Llegar antes de clases.'),
+    b(104,mas(0),'09:00','Oficinas Ejemplo','VALLE OTE.','RASTREROS','MANTENIMIENTO','Calle Cuatro','410','Colonia Ejemplo','Piso 2 completo','Registrarse en recepción.'),
+    b(105,mas(-1),'13:00','Casa Ejemplo','CARR.NAC. 3','RASTREROS','MANTENIMIENTO','Calle Cinco','18','Colonia Prueba','Casa y jardín','Hay mascota.'),
+    b(106,mas(0),'12:30','Panadería Ejemplo','VALLE OTE.','RASTREROS Y ROEDORE','MANTENIMIENTO','Calle Ocho','77','Colonia Muestra','Producción y almacén','Aplicar en cocina y bodega. Revisar trampas.'),
+    b(107,mas(2),'11:00','Hotel Ejemplo','VALLE OTE.','RASTREROS','POR CONFIRMAR','Calle Nueve','900','Colonia Ejemplo','Planta baja','Preguntar por mantenimiento.'),
+    b(108,mas(0),'18:00','Planta Ejemplo','CARR.NAC. 1','RASTREROS Y ROEDORE','POR CONFIRMAR','Calle Diez','1500','Parque Ejemplo','Perímetro','Usar casco y chaleco.')
+  ];
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ tab = b.dataset.k; pinta(); scrollTo(0,0); } });
+$('lista').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if(!b) return;
+  const d = $('mas'+b.dataset.i), abre = d.hidden; if(abre && !d.innerHTML) { d.innerHTML = detalle(ordenes[b.dataset.i]); trazaRuta(d, ordenes[b.dataset.i]); }
+  d.hidden = !abre; b.setAttribute('aria-expanded', abre); b.textContent = abre ? 'Ocultar' : 'Ver mapa y detalle'; });
+$('buscar').addEventListener('input', pinta);
+$('recargar').addEventListener('click', carga);
+$('entrar').addEventListener('click', () => {
+  if(typeof window.login !== 'function') return $('errorLog').textContent = 'No se cargó el inicio de sesión. Vuelve a abrir el reporte.';
+  window.login();
+  let n = 0; const t = setInterval(() => { if(cookie('userJwt')){ clearInterval(t); carga(); } else if(++n > 60) clearInterval(t); }, 500);
+});
+if(scriptId){ // sesión estándar de los reportes servidos
+  const s = document.createElement('script'); s.src = '../utils/servido_utils.js'; s.onerror = carga;
+  s.onload = () => { try { url = api; } catch(e) {} carga(); }; document.body.append(s);
+} else carga();
+}
+</script>
+</body>
+</html>
