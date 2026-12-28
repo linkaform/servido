@@ -19,6 +19,7 @@ header{background:var(--top);color:#fff;padding:10px 16px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
 h1{font-size:20px;line-height:1.2;margin:0;font-weight:700}
 header p{margin:2px 0 0;font-weight:600}
+#volver{min-height:40px;margin-bottom:8px;padding:0 14px;border:1px solid #fff;border-radius:4px;background:transparent;color:#fff;font-weight:700;font-size:15px}
 #recargar{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:4px;background:#fff;color:var(--blue);font-weight:700}
 nav{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line)}
 nav .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -46,6 +47,7 @@ article p{margin:4px 0 0;overflow-wrap:anywhere}
 .soft{color:var(--soft)}.late-t{color:var(--late);font-weight:700}
 .acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .acc a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:4px;background:var(--blue);color:#fff;font-weight:600;text-decoration:none}
+.acc a.abrir{background:var(--top)}
 #aviso{padding:28px 0;font-size:17px}
 #inicio_ses{display:grid;gap:10px;max-width:360px;margin:20px auto}
 #inicio_ses input{min-height:46px;padding:0 12px;border:1px solid var(--soft);border-radius:4px;background:var(--card)}
@@ -56,6 +58,7 @@ article p{margin:4px 0 0;overflow-wrap:anywhere}
 </head>
 <body>
 <header><div class="in">
+  <button id="volver" type="button" hidden>‹ Volver</button>
   <div class="row"><h1 id="fecha">Mis servicios</h1><button id="recargar" type="button">Actualizar</button></div>
   <p id="demo" hidden>Datos de ejemplo</p>
 </div></header>
@@ -124,7 +127,8 @@ function tarjeta(o, sig){
     ${o.zona?`<span class="zona">${esc(zona(o.zona))}</span>`:''}
     <p class="hacer">${esc([servicio(o),frase(o.tipo)].filter(Boolean).join(' · '))}</p>
     ${dir?`<p>${esc(dir)}</p>`:''}
-    </div><div class="acc mas">${dir?`<a target="_blank" rel="noopener" href="${esc(ir([o]))}">Cómo llegar</a>`:''}
+    </div><div class="acc mas">${scriptId && o.id ? `<a class="abrir" href="https://app.linkaform.com/#/records/detail/${esc(o.id)}">Abrir orden</a>` : ''}
+    ${dir?`<a target="_blank" rel="noopener" href="${esc(ir([o]))}">Cómo llegar</a>`:''}
     <button type="button" data-i="${i}" aria-expanded="false">Ver mapa y detalle</button></div>
     <div class="mas" id="mas${i}" hidden></div></article>`;
 }
@@ -212,6 +216,8 @@ $('lista').addEventListener('click', e => { const b = e.target.closest('button[d
   d.hidden = !abre; b.setAttribute('aria-expanded', abre); b.textContent = abre ? 'Ocultar' : 'Ver mapa y detalle'; });
 $('buscar').addEventListener('input', pinta);
 $('recargar').addEventListener('click', carga);
+// Botón para volver a la app (al inbox / lista de reportes). Se muestra solo si hay a dónde regresar.
+if(window.history.length > 1){ $('volver').hidden = false; $('volver').addEventListener('click', () => window.history.back()); }
 $('entrar').addEventListener('click', () => {
   if(typeof window.login !== 'function') return $('errorLog').textContent = 'No se cargó el inicio de sesión. Vuelve a abrir el reporte.';
   window.login();
